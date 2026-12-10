@@ -2,6 +2,10 @@
 
 Numbers like #2 are [issues](https://github.com/juiceybgg/RunClipper/issues). Every version is tagged (`v0.2.0`, ...); older downloads are on the releases page.
 
+## 0.3.2 (2026-12-10)
+
+- Each missing piece (OBS open, Python 3.12, ffmpeg) is now explained in the installer window with the exact command it would run, and asked as Y/N. Nothing is installed without a Y.
+
 ## 0.3.1 (2026-12-10)
 
 - If ffmpeg is missing, the installer now asks (a small Yes/No window) and installs it with winget if you agree.
