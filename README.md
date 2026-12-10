@@ -2,7 +2,7 @@
 
 A VHOLUME mod that cuts a clip of every run you finish out of the OBS recording that is already running.
 
-[Download 0.3.0](https://github.com/juiceybgg/RunClipper/releases/download/v0.3.0/RunClipper-0.3.0.zip)
+[Download 0.3.1](https://github.com/juiceybgg/RunClipper/releases/download/v0.3.1/RunClipper-0.3.1.zip)
 
 For VHOLUME Steam build <!-- build -->27187938<!-- /build -->, Windows. [Older versions](https://github.com/juiceybgg/RunClipper/releases)
 
@@ -27,7 +27,7 @@ Want this together with my other mods? Use the [VHOLUME Mod Loader](https://gith
 That is all. The installer builds the game part, puts the OBS script in `Documents\VHOLUME-RunClipper`, adds it to the OBS scene collection you are using, and points OBS at Python if it has none set. It tells you if something is still missing:
 
 - Python for OBS scripts. If you have none, install Python 3.12 from python.org and run the installer again.
-- ffmpeg, which cuts the clips. If it is missing, run `winget install Gyan.FFmpeg` in a terminal (or pick `ffmpeg.exe` in the script settings in OBS).
+- ffmpeg, which cuts the clips. If it is missing, the installer asks in a small window whether to install it with winget. Say yes and it does. If you say no, run `winget install Gyan.FFmpeg` in a terminal later (or pick `ffmpeg.exe` in the script settings in OBS).
 
 If OBS was open, the game part still installed. Close OBS and run the installer again to add the script.
 
@@ -65,6 +65,7 @@ Steam can update the game again later. Verify integrity of game files gets you b
 <!-- versions -->
 | Run Clipper | VHOLUME Steam build | Game updated | Steam console command for that game version |
 |---|---|---|---|
+| [0.3.1](https://github.com/juiceybgg/RunClipper/releases/tag/v0.3.1) | 27187938 | 2026-12-07 | `download_depot 4131730 4131731 2985679059996029881` |
 | [0.3.0](https://github.com/juiceybgg/RunClipper/releases/tag/v0.3.0) | 27187938 | 2026-12-07 | `download_depot 4131730 4131731 2985679059996029881` |
 | [0.2.0](https://github.com/juiceybgg/RunClipper/releases/tag/v0.2.0) | 27187938 | 2026-12-07 | `download_depot 4131730 4131731 2985679059996029881` |
 
