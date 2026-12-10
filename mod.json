@@ -1,0 +1,7 @@
+{
+  "name": "RunClipper",
+  "cls": "URcSubsystem",
+  "title": "Run Clipper",
+  "about": "Cuts a clip of every finished run out of your OBS recording",
+  "repo": "juiceybgg/RunClipper"
+}
