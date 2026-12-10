@@ -2,6 +2,10 @@
 
 Numbers like #2 are [issues](https://github.com/juiceybgg/RunClipper/issues). Every version is tagged (`v0.2.0`, ...); older downloads are on the releases page.
 
+## 0.3.2 (2026-12-10)
+
+- Each missing piece (OBS open, Python 3.12, ffmpeg) is now explained in the installer window with the exact command it would run, and asked as Y/N. Nothing is installed without a Y.
+
 ## 0.3.1 (2026-12-10)
 
 - If ffmpeg is missing, the installer now asks (a small Yes/No window) and installs it with winget if you agree.
@@ -12,7 +16,7 @@ Numbers like #2 are [issues](https://github.com/juiceybgg/RunClipper/issues). Ev
 - It tells you what is still missing (OBS open, Python, ffmpeg) instead of failing.
 - Clips go to a `Runs` folder inside the folder OBS is recording to.
 
-Known issues: lap maps and very long sessions are not tested yet.
+Known issues: none yet. Tested on wherelings (long recordings too) and racetrack.
 
 ## 0.2.0 (2026-12-10)
 
@@ -22,4 +26,4 @@ First public version.
 - Installs and removes on its own, next to other mods (also through the VHOLUME Mod Loader).
 - The OBS script finds your recordings folder by itself, and `ADD-TO-OBS.cmd` puts it somewhere that stays put.
 
-Known issues: lap maps and very long sessions are not tested yet.
+Known issues: none yet. Tested on wherelings (long recordings too) and racetrack.
