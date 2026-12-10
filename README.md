@@ -6,7 +6,7 @@ A VHOLUME mod that cuts a clip of every run you finish out of the OBS recording 
 
 For VHOLUME Steam build <!-- build -->27187938<!-- /build -->, Windows. [Older versions](https://github.com/juiceybgg/RunClipper/releases)
 
-This is a beta. It works for me, but there may still be issues. If something breaks, open an issue and say what you did. What changed in each version: [CHANGELOG](CHANGELOG.md). Known issues: [issues](https://github.com/juiceybgg/RunClipper/issues).
+I made this for my own use, so it is built around how I record: OBS recording to a folder, one long recording per session. I thought it could be useful to others, but it is a bit rough and I have only tested it on my own setup. This is a beta. If something breaks, open an issue and say what you did. What changed in each version: [CHANGELOG](CHANGELOG.md). Known issues: [issues](https://github.com/juiceybgg/RunClipper/issues).
 
 ## What it does
 
@@ -14,7 +14,25 @@ You press record in OBS once and play. Every time you finish a run, a few second
 
 The clip is the whole run plus a few seconds either side (3 by default). Clips go into a `Runs` folder inside the folder OBS records to, and every clip is also listed in `Runs\runs.csv`.
 
-Settings in OBS (Tools > Scripts): on/off, seconds kept before and after, frame-exact cuts, also clipping restarted attempts over a length you pick, the clips folder and where ffmpeg is. The default cut is a fast copy that starts at the nearest keyframe before the run, so a clip can begin a moment early. Frame-exact cuts re-encode with an NVIDIA encoder.
+Settings are in OBS under Tools > Scripts: on/off, seconds kept before and after, frame-exact cuts, also clipping restarted attempts over a length you pick, the clips folder and where ffmpeg is.
+
+## How it works
+
+There are two parts. The game part runs inside VHOLUME as a script, the same way the game's own features do. It only watches the game's own run timer and writes a short log of starts, finishes and restarts (the last 400 events) to a save file. It does not change your times, the leaderboard or ghosts. There is no injector, DLL or program running next to the game.
+
+The OBS part is a Python script that OBS runs. While you record it reads that log. When a finish shows up it works out where in the recording that moment is, waits a few seconds for the margin after the finish, and runs ffmpeg to cut the clip out. The recording is only read, never written.
+
+By default the cut copies the video without re-encoding, so there is no quality loss and it is fast. The catch is that a copy can only start at a keyframe, so a clip can begin a moment before the margin. Frame-exact cuts re-encode instead, with an NVIDIA encoder.
+
+## Caveats
+
+- Built for my setup. It expects OBS recording to a folder with OBS's default file name format, on Windows.
+- OBS needs Python for scripts (Python 3.12 works), and the cutting needs ffmpeg. The installer checks both and offers to install what is missing, with the command shown and a Y/N.
+- The installer edits OBS's own settings to add the script. That only works while OBS is closed, so close it first. It keeps a backup of the file it changes next to it (`.pre-runclipper.bak`).
+- Frame-exact cuts need an NVIDIA card. The default fast copy works on anything.
+- It only clips while OBS is recording. Runs finished with no recording running are skipped.
+- Tested on wherelings and other normal maps. Lap maps and very long sessions are not tested yet.
+- After a VHOLUME update it may need `UPDATE.cmd`, and if the game changes how its timer works it could stop seeing finishes until there is a new version.
 
 ## Install
 
@@ -41,11 +59,7 @@ Updating from an older version: run `INSTALL.cmd` from the new download; the OBS
 
 If anything goes wrong, you can always get the normal game back with Steam: right-click VHOLUME > Properties > Installed Files > Verify integrity of game files.
 
-## How it works
-
-The game part is internal: it runs inside the game as a script, the same way the game's own features do. It only watches the game's own run timer and writes a short log of starts, finishes and restarts (the last 400 events) to a save file. There's no injector, DLL or program running next to the game.
-
-The OBS script reads that log while you record. When a finish shows up it works out where in the recording that moment is, waits a few seconds for the margin after the finish, and then runs ffmpeg to cut the clip out. The log only gets read, and the recording is only read, never written.
+## What the installer does to the game
 
 VHOLUME is built with a scripting language it compiles itself. The installer puts the mod's script files in the game's `Script` folder, lets the game compile them once, adds the result to the game's compiled script file, then removes its files again. A copy of the original file is kept so `RESTORE.cmd` can put it back exactly. The installer only touches its own files: if another mod has files there, it leaves them alone, and if something else has changed the game's script file, it stops without changing anything.
 
