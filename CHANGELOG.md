@@ -16,7 +16,7 @@ Numbers like #2 are [issues](https://github.com/juiceybgg/RunClipper/issues). Ev
 - It tells you what is still missing (OBS open, Python, ffmpeg) instead of failing.
 - Clips go to a `Runs` folder inside the folder OBS is recording to.
 
-Known issues: lap maps and very long sessions are not tested yet.
+Known issues: none yet. Tested on wherelings (long recordings too) and racetrack.
 
 ## 0.2.0 (2026-12-10)
 
@@ -26,4 +26,4 @@ First public version.
 - Installs and removes on its own, next to other mods (also through the VHOLUME Mod Loader).
 - The OBS script finds your recordings folder by itself, and `ADD-TO-OBS.cmd` puts it somewhere that stays put.
 
-Known issues: lap maps and very long sessions are not tested yet.
+Known issues: none yet. Tested on wherelings (long recordings too) and racetrack.

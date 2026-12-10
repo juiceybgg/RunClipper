@@ -31,7 +31,7 @@ By default the cut copies the video without re-encoding, so there is no quality 
 - The installer edits OBS's own settings to add the script. That only works while OBS is closed, so close it first. It keeps a backup of the file it changes next to it (`.pre-runclipper.bak`).
 - Frame-exact cuts need an NVIDIA card. The default fast copy works on anything.
 - It only clips while OBS is recording. Runs finished with no recording running are skipped.
-- Tested on wherelings and other normal maps. Lap maps and very long sessions are not tested yet.
+- Tested on wherelings (including long recordings with lots of runs) and on racetrack, where the finish is next to the start. Other maps should work the same, but I have not tried them all.
 - After a VHOLUME update it may need `UPDATE.cmd`, and if the game changes how its timer works it could stop seeing finishes until there is a new version.
 
 ## Install
@@ -92,6 +92,6 @@ Steam can update the game again later. Verify integrity of game files gets you b
 
 Run Clipper only reads. It never changes your times, the leaderboard or the game's own files other than adding itself to the compiled script file.
 
-Tested on wherelings and other normal maps. Lap maps and very long sessions are not tested yet.
+Tested on wherelings (including long recordings) and racetrack.
 
 Unofficial, not affiliated with the VHOLUME devs.
