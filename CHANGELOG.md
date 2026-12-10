@@ -2,6 +2,14 @@
 
 Numbers like #2 are [issues](https://github.com/juiceybgg/RunClipper/issues). Every version is tagged (`v0.2.0`, ...); older downloads are on the releases page.
 
+## 0.3.0 (2026-12-10)
+
+- One installer does it all: `INSTALL.cmd` (and the Mod Loader) also puts the OBS script in place, adds it to the OBS scene collection you use and points OBS at Python if it has none. No separate step in OBS.
+- It tells you what is still missing (OBS open, Python, ffmpeg) instead of failing.
+- Clips go to a `Runs` folder inside the folder OBS is recording to.
+
+Known issues: lap maps and very long sessions are not tested yet.
+
 ## 0.2.0 (2026-12-10)
 
 First public version.

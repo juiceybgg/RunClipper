@@ -2,7 +2,7 @@
 
 A VHOLUME mod that cuts a clip of every run you finish out of the OBS recording that is already running.
 
-[Download 0.2.0](https://github.com/juiceybgg/RunClipper/releases/download/v0.2.0/RunClipper-0.2.0.zip)
+[Download 0.3.0](https://github.com/juiceybgg/RunClipper/releases/download/v0.3.0/RunClipper-0.3.0.zip)
 
 For VHOLUME Steam build <!-- build -->27187938<!-- /build -->, Windows. [Older versions](https://github.com/juiceybgg/RunClipper/releases)
 
@@ -18,23 +18,26 @@ Settings in OBS (Tools > Scripts): on/off, seconds kept before and after, frame-
 
 ## Install
 
-Want this together with my other mods? Use the [VHOLUME Mod Loader](https://github.com/juiceybgg/VHOLUME-Mod-Loader): it installs, updates and removes them for you. The OBS script part below is still a one-time step.
+Want this together with my other mods? Use the [VHOLUME Mod Loader](https://github.com/juiceybgg/VHOLUME-Mod-Loader): it installs, updates and removes them for you, and sets up the OBS side too.
 
 1. Unzip it somewhere like your Desktop (not the game folder).
-2. Close VHOLUME and run `INSTALL.cmd`. The game starts when it's done.
-3. Run `ADD-TO-OBS.cmd`. It copies the OBS script to `Documents\VHOLUME-RunClipper` and opens that folder.
-4. In OBS go to Tools > Scripts, press the + button and pick `RunClipper_OBS.py` from that folder.
+2. Close VHOLUME. Close OBS too if it is open: the installer adds the OBS script to OBS's settings, which only works while OBS is closed.
+3. Run `INSTALL.cmd`. The game starts when it's done.
 
-Two things OBS and the script need:
+That is all. The installer builds the game part, puts the OBS script in `Documents\VHOLUME-RunClipper`, adds it to the OBS scene collection you are using, and points OBS at Python if it has none set. It tells you if something is still missing:
 
-- Python for OBS scripts. In OBS: Tools > Scripts > Python Settings > Browse, then pick your Python 3.12 folder (a normal install from python.org). If you already use OBS scripts this is done.
-- ffmpeg. It is used if it is on your PATH, or you can pick `ffmpeg.exe` in the script's settings. To get it, run `winget install Gyan.FFmpeg` in a terminal.
+- Python for OBS scripts. If you have none, install Python 3.12 from python.org and run the installer again.
+- ffmpeg, which cuts the clips. If it is missing, run `winget install Gyan.FFmpeg` in a terminal (or pick `ffmpeg.exe` in the script settings in OBS).
+
+If OBS was open, the game part still installed. Close OBS and run the installer again to add the script.
+
+Then press Start Recording in OBS and play. Clips go into a `Runs` folder inside the folder OBS is recording to.
 
 The game installer uses Python for one step. If your PC does not have it, the installer asks before downloading a portable copy.
 
-To uninstall the game part, run `RESTORE.cmd`. To remove the OBS script, remove it in Tools > Scripts and delete the `VHOLUME-RunClipper` folder in Documents. Your clips are not touched.
+To uninstall the game part, run `RESTORE.cmd` (or use the Mod Loader). To remove the OBS script, remove it in OBS under Tools > Scripts and delete the `VHOLUME-RunClipper` folder in Documents. Your clips are not touched.
 
-Updating from an older version: run `INSTALL.cmd` from the new download, and `ADD-TO-OBS.cmd` again so OBS gets the new script.
+Updating from an older version: run `INSTALL.cmd` from the new download; the OBS script is refreshed by the installer.
 
 If anything goes wrong, you can always get the normal game back with Steam: right-click VHOLUME > Properties > Installed Files > Verify integrity of game files.
 
@@ -62,6 +65,7 @@ Steam can update the game again later. Verify integrity of game files gets you b
 <!-- versions -->
 | Run Clipper | VHOLUME Steam build | Game updated | Steam console command for that game version |
 |---|---|---|---|
+| [0.3.0](https://github.com/juiceybgg/RunClipper/releases/tag/v0.3.0) | 27187938 | 2026-12-07 | `download_depot 4131730 4131731 2985679059996029881` |
 | [0.2.0](https://github.com/juiceybgg/RunClipper/releases/tag/v0.2.0) | 27187938 | 2026-12-07 | `download_depot 4131730 4131731 2985679059996029881` |
 
 <!-- /versions -->
