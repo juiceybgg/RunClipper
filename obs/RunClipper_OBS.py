@@ -13,8 +13,10 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'tools'))
 import runclipper as rc
 
-S = {'enabled': True, 'margin': 3.0, 'reencode': False, 'resets': 0.0, 'out': '', 'sav': rc.SAV, 'ffmpeg': ''}
-st = {'recording': False, 'start': None, 'path': None, 'seen': None, 'mtime': 0.0, 'pending': [], 'busy': 0, 'cuts': 0, 'last': 'waiting for a recording'}
+S = {'enabled': True, 'margin': 3.0, 'reencode': False, 'resets': 0.0, 'out': '', 'sav': rc.SAV, 'ffmpeg': '',
+     'pb_only': False, 'pb_title': True}
+st = {'recording': False, 'start': None, 'path': None, 'seen': None, 'mtime': 0.0, 'pending': [], 'busy': 0, 'cuts': 0,
+      'last': 'waiting for a recording', 'best': {}}
 
 
 def say(msg):
@@ -33,6 +35,8 @@ def script_defaults(settings):
     obs.obs_data_set_default_double(settings, 'resets', 0.0)
     obs.obs_data_set_default_string(settings, 'out', '')
     obs.obs_data_set_default_string(settings, 'ffmpeg', '')
+    obs.obs_data_set_default_bool(settings, 'pb_only', False)
+    obs.obs_data_set_default_bool(settings, 'pb_title', True)
 
 
 def script_properties():
@@ -43,6 +47,8 @@ def script_properties():
     obs.obs_properties_add_float(p, 'resets', 'Also clip dropped attempts longer than N seconds (0 = off)', 0, 3600, 1)
     obs.obs_properties_add_path(p, 'out', 'Clips folder (empty = <recordings>\\Runs)', obs.OBS_PATH_DIRECTORY, '', None)
     obs.obs_properties_add_path(p, 'ffmpeg', 'ffmpeg.exe (empty = find it)', obs.OBS_PATH_FILE, 'ffmpeg (ffmpeg.exe)', None)
+    obs.obs_properties_add_bool(p, 'pb_only', 'Only save clips that are a PB')
+    obs.obs_properties_add_bool(p, 'pb_title', 'Add _PB to the clip name')
     obs.obs_properties_add_text(p, 'status', 'Status: ' + st['last'], obs.OBS_TEXT_INFO)
     return p
 
@@ -53,6 +59,8 @@ def script_update(settings):
     S['reencode'] = obs.obs_data_get_bool(settings, 'reencode')
     S['resets'] = obs.obs_data_get_double(settings, 'resets')
     S['out'] = obs.obs_data_get_string(settings, 'out')
+    S['pb_only'] = obs.obs_data_get_bool(settings, 'pb_only')
+    S['pb_title'] = obs.obs_data_get_bool(settings, 'pb_title')
     ff = obs.obs_data_get_string(settings, 'ffmpeg')
     if ff:
         rc.FFMPEG = ff
@@ -81,7 +89,9 @@ def on_event(ev):
         st['start'] = time.time()
         st['path'] = current_recording_path()
         use_recording_folder()
-        st['seen'] = rc.tail(rc.read_events(S['sav']))      # only runs finished from now on
+        evs = rc.read_events(S['sav'])
+        st['seen'] = rc.tail(evs)                           # only runs finished from now on
+        st['best'] = rc.best_times(evs, S['out'] or os.path.join(rc.REC, 'Runs'))
         st['pending'] = []
         st['last'] = 'recording: watching for finished runs'
         say(f'recording started, watching {S["sav"]} ({os.path.basename(st["path"]) if st["path"] else "file found by name"})')
@@ -108,7 +118,7 @@ def recording_file():
 
 
 def cut_job(e):
-    kind, mapname, ms, utc, real, wall = e
+    kind, mapname, ms, utc, real, wall, pb = e
     try:
         path = recording_file()
         if not path:
@@ -117,7 +127,7 @@ def cut_job(e):
         start_ts = st['start'] if st['start'] else (rc.rec_start_from_name(path) or wall)
         off = wall - start_ts
         out = S['out'] or os.path.join(rc.REC, 'Runs')
-        dest = rc.make_clip(path, off, kind, mapname, ms, wall, S['reencode'], S['margin'], out)
+        dest = rc.make_clip(path, off, kind, mapname, ms, wall, S['reencode'], S['margin'], out, pb and S['pb_title'])
         if dest:
             st['cuts'] += 1
             st['last'] = f'saved {os.path.basename(dest)}'
@@ -148,11 +158,19 @@ def poll():
     st['mtime'] = mt
     evs = rc.read_events(S['sav'])
     for kind, mapname, ms, utc, real in rc.new_events(evs, st['seen']):
+        pb = False
+        if kind == 'FIN':
+            pb = ms < st['best'].get(mapname, float('inf'))
+            st['best'][mapname] = min(st['best'].get(mapname, ms), ms)
+            if S['pb_only'] and not pb:
+                st['last'] = f'{mapname} {rc.fmt_time(ms)}: not a PB, skipped'
+                say(st['last'])
+                continue
         if kind == 'FIN' or (kind == 'RESET' and S['resets'] > 0 and ms / 1000.0 >= S['resets']):
             w = rc.event_wall(utc, mt)                                    # UTC stamp in the log = moment of the event
             if st['start'] and w < st['start'] - 2:                       # older than this recording: never cut it from the wrong file
                 continue
-            st['pending'].append((kind, mapname, ms, utc, real, w))
+            st['pending'].append((kind, mapname, ms, utc, real, w, pb))
             st['last'] = f'{kind} {mapname} {rc.fmt_time(ms)}: cutting in a few seconds'
             say(st['last'])
     st['seen'] = rc.tail(evs) or st['seen']

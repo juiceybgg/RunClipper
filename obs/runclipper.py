@@ -109,6 +109,22 @@ def safe_name(s):
     return re.sub(r'[^A-Za-z0-9_.\-]+', '_', s).strip('_') or 'map'
 
 
+def best_times(evs, out):
+    """Fastest finished time per map, from the log events and the clips already cut (runs.csv)."""
+    best = {}
+    for kind, mapname, ms, utc, real in evs:
+        if kind == 'FIN':
+            best[mapname] = min(best.get(mapname, ms), ms)
+    try:
+        with open(os.path.join(out, 'runs.csv'), encoding='utf-8') as f:
+            for r in csv.reader(f):
+                if len(r) > 3 and r[1] == 'FIN' and r[3].isdigit():
+                    best[r[2]] = min(best.get(r[2], int(r[3])), int(r[3]))
+    except OSError:
+        pass
+    return best
+
+
 def cut(src, start, end, dest, reencode):
     cmd = [FFMPEG, '-hide_banner', '-loglevel', 'error', '-n', '-ss', f'{start:.3f}', '-to', f'{end:.3f}', '-i', src]
     cmd += (['-c:v', 'h264_nvenc', '-cq', '18', '-c:a', 'aac', '-b:a', '320k'] if reencode else ['-c', 'copy'])
@@ -117,7 +133,7 @@ def cut(src, start, end, dest, reencode):
     return r.returncode == 0, r.stderr.strip()
 
 
-def make_clip(path, off, kind, mapname, ms, wall, reencode, margin=None, out=None):
+def make_clip(path, off, kind, mapname, ms, wall, reencode, margin=None, out=None, pb=False):
     """Cut one run out of `path`. `off` = seconds into the recording where the run finished."""
     margin = MARGIN if margin is None else margin
     out = out or OUT
@@ -125,7 +141,7 @@ def make_clip(path, off, kind, mapname, ms, wall, reencode, margin=None, out=Non
     e = off + margin
     os.makedirs(out, exist_ok=True)
     tag = '' if kind == 'FIN' else '_dropped'
-    base = f'{safe_name(mapname)}_{fmt_time(ms)}{tag}'
+    base = f'{safe_name(mapname)}_{fmt_time(ms)}{tag}{"_PB" if pb else ""}'
     if kind == 'FIN':                                   # _#N = which finished run on this map (name still sorts by time)
         n = 1
         try:

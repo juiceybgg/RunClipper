@@ -2,6 +2,11 @@
 
 Numbers like #2 are [issues](https://github.com/juiceybgg/RunClipper/issues). Every version is tagged (`v0.2.0`, ...); older downloads are on the releases page.
 
+## 0.4.0 (2026-12-17)
+
+- Two new options in the OBS script. "Only save clips that are a PB" (off by default) skips a clip when the run was not your best time on that map. "Add _PB to the clip name" (on by default) marks a personal best with _PB before the run number.
+- Your best time for each map is rebuilt when a recording starts, from the clips already cut and the recent game log, so it survives restarting OBS. A tie is not a PB, and a run you restarted never gets _PB.
+
 ## 0.3.2 (2026-12-10)
 
 - Each missing piece (OBS open, Python 3.12, ffmpeg) is now explained in the installer window with the exact command it would run, and asked as Y/N. Nothing is installed without a Y.
