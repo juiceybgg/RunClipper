@@ -8,6 +8,9 @@
 
 const int RC_MAX = 400;
 
+// Version shown in the shared mod hub; matches the VERSION file and mod.json.
+const FString RC_VERSION = "0.4.1";
+
 UCLASS()
 class URcLog : USaveGame
 {
@@ -28,6 +31,9 @@ class URcSubsystem : UScriptWorldSubsystem
     UFUNCTION(BlueprintOverride)
     void OnWorldBeginPlay()
     {
+        MuRegister("RunClipper", "Run Clipper", RC_VERSION, "Cuts a clip of every finished run from your running OBS recording.", this);
+        if (MuIsOff("RunClipper"))
+            return;
         MapName = Gameplay::GetCurrentLevelName(true);
         if (MapName.Contains("MainMenu"))
             return;

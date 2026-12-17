@@ -2,6 +2,10 @@
 
 Numbers like #2 are [issues](https://github.com/juiceybgg/RunClipper/issues). Every version is tagged (`v0.2.0`, ...); older downloads are on the releases page.
 
+## 0.4.1 (2026-12-17)
+
+- Works with the new Mods button on the main menu. Run Clipper registers with it and can be switched off there. It has no menu page of its own, so it adds no button by itself.
+
 ## 0.4.0 (2026-12-17)
 
 - Two new options in the OBS script. "Only save clips that are a PB" (off by default) skips a clip when the run was not your best time on that map. "Add _PB to the clip name" (on by default) marks a personal best with _PB before the run number.

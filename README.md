@@ -2,9 +2,9 @@
 
 A VHOLUME mod that cuts a clip of every run you finish out of the OBS recording that is already running.
 
-[Download 0.4.0](https://github.com/juiceybgg/RunClipper/releases/download/v0.4.0/RunClipper-0.4.0.zip)
+[Download 0.4.1](https://github.com/juiceybgg/RunClipper/releases/download/v0.4.1/RunClipper-0.4.1.zip)
 
-For VHOLUME Steam build <!-- build -->27325765<!-- /build -->, Windows. [Older versions](https://github.com/juiceybgg/RunClipper/releases)
+For VHOLUME Steam build <!-- build -->27509230<!-- /build -->, Windows. [Older versions](https://github.com/juiceybgg/RunClipper/releases)
 
 I made this for my own use, so it is built around how I record: OBS recording to a folder, one long recording per session. I thought it could be useful to others, but it is a bit rough and I have only tested it on my own setup. This is a beta. If something breaks, open an issue and say what you did. What changed in each version: [CHANGELOG](CHANGELOG.md). Known issues: [issues](https://github.com/juiceybgg/RunClipper/issues).
 
@@ -77,6 +77,7 @@ Steam can update the game again later. Verify integrity of game files gets you b
 <!-- versions -->
 | Run Clipper | VHOLUME Steam build | Game updated | Steam console command for that game version |
 |---|---|---|---|
+| [0.4.1](https://github.com/juiceybgg/RunClipper/releases/tag/v0.4.1) | 27509230 | 2026-12-18 | `download_depot 4131730 4131731 845407865333854520` |
 | [0.4.0](https://github.com/juiceybgg/RunClipper/releases/tag/v0.4.0) | 27325765 | 2026-12-11 | `download_depot 4131730 4131731 5022810199269099972` |
 | [0.3.2](https://github.com/juiceybgg/RunClipper/releases/tag/v0.3.2) | 27325765 | 2026-12-11 | `download_depot 4131730 4131731 5022810199269099972` |
 | [0.3.1](https://github.com/juiceybgg/RunClipper/releases/tag/v0.3.1) | 27187938 | 2026-12-07 | `download_depot 4131730 4131731 2985679059996029881` |
