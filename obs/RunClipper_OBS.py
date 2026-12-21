@@ -16,7 +16,8 @@ import runclipper as rc
 S = {'enabled': True, 'margin': 3.0, 'reencode': False, 'resets': 0.0, 'out': '', 'sav': rc.SAV, 'ffmpeg': '',
      'pb_only': False, 'pb_title': True}
 st = {'recording': False, 'start': None, 'path': None, 'seen': None, 'mtime': 0.0, 'pending': [], 'busy': 0, 'cuts': 0,
-      'last': 'waiting for a recording', 'best': {}}
+      'last': 'waiting for a recording', 'best': {}, 'game': {}, 'game_mtime': 0.0}
+SETTLE = 10.0                # seconds the game's save must be unchanged before it is read again (a finish must be judged first)
 
 
 def say(msg):
@@ -92,6 +93,8 @@ def on_event(ev):
         evs = rc.read_events(S['sav'])
         st['seen'] = rc.tail(evs)                           # only runs finished from now on
         st['best'] = rc.best_times(evs, S['out'] or os.path.join(rc.REC, 'Runs'))
+        st['game_mtime'] = 0.0
+        read_game(settle=0)
         st['pending'] = []
         st['last'] = 'recording: watching for finished runs'
         say(f'recording started, watching {S["sav"]} ({os.path.basename(st["path"]) if st["path"] else "file found by name"})')
@@ -107,6 +110,35 @@ def use_recording_folder():
     """Look for the recording, and put clips, in the folder OBS is recording into (no fixed path)."""
     if st['path']:
         rc.REC = os.path.dirname(st['path'])
+
+
+def read_game(settle=SETTLE):
+    """Your best times as the game has them. Read when a recording starts and again after the game saved."""
+    path = rc.game_save(os.path.dirname(S['sav']))
+    try:
+        mt = os.path.getmtime(path) if path else 0.0
+    except OSError:
+        return
+    if not mt or mt == st['game_mtime'] or time.time() - mt < settle:
+        return
+    best = rc.game_bests(path)
+    if best:
+        st['game'], st['game_mtime'] = best, mt
+    elif not st['game']:
+        say("could not read the game's best times; a PB is judged from the earlier clips instead")
+        st['game_mtime'] = mt
+
+
+def is_pb(mapname, ms):
+    """Faster than the best time in the game. Clips made earlier only count for a map the game has no time for."""
+    key = mapname.lower()
+    before = st['game'].get(key, st['best'].get(mapname, float('inf')))
+    if ms >= before:
+        return False
+    st['best'][mapname] = ms
+    if st['game']:
+        st['game'][key] = ms
+    return True
 
 
 def recording_file():
@@ -160,8 +192,7 @@ def poll():
     for kind, mapname, ms, utc, real in rc.new_events(evs, st['seen']):
         pb = False
         if kind == 'FIN':
-            pb = ms < st['best'].get(mapname, float('inf'))
-            st['best'][mapname] = min(st['best'].get(mapname, ms), ms)
+            pb = is_pb(mapname, ms)
             if S['pb_only'] and not pb:
                 st['last'] = f'{mapname} {rc.fmt_time(ms)}: not a PB, skipped'
                 say(st['last'])
@@ -180,6 +211,7 @@ def tick():
     if not (S['enabled'] and st['recording']):
         return
     poll()
+    read_game()
     now = time.time()
     for e in list(st['pending']):
         if now >= e[5] + S['margin'] + 2.0:                  # margin after the finish + a moment for the file to flush

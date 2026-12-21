@@ -11,7 +11,7 @@ touched or stopped. Clips go to <recordings>\\Runs\\<map>_<time>.mkv and every c
   python runclipper.py --save-resets 20    also clip dropped/restarted attempts longer than 20 s
 Environment overrides for testing: RC_SAV, RC_REC, RC_OUT, RC_MARGIN, RC_WAIT.
 """
-import argparse, calendar, csv, datetime as dt, os, re, shutil, subprocess, sys, time
+import argparse, calendar, csv, datetime as dt, os, re, shutil, struct, subprocess, sys, time
 
 SAV = os.environ.get('RC_SAV') or os.path.join(os.environ.get('LOCALAPPDATA', ''), r'VHOLUME\Saved\SaveGames\RunClipperLog.sav')
 REC = os.environ.get('RC_REC') or r'D:\VHOLUME\Recordings'   # the OBS script replaces this with the folder OBS is recording into
@@ -123,6 +123,81 @@ def best_times(evs, out):
     except OSError:
         pass
     return best
+
+
+def game_save(folder=None):
+    """The game's own save (VHOLUME_Save<n>.sav, the newest one), or None."""
+    folder = folder or os.path.dirname(SAV)
+    try:
+        names = [os.path.join(folder, n) for n in os.listdir(folder) if re.fullmatch(r'VHOLUME_Save\d+\.sav', n, re.I)]
+        return max(names, key=os.path.getmtime) if names else None
+    except OSError:
+        return None
+
+
+def game_bests(path):
+    """Your best time per map in ms, as the game itself has it (its save is only read). {} when it cannot be read.
+    On the campaign maps the game keeps its best in steps of 0.05 s, rounded down."""
+    try:
+        b = open(path, 'rb').read()
+        p = [0]
+
+        def num(fmt):
+            v = struct.unpack_from('<' + fmt, b, p[0])[0]
+            p[0] += struct.calcsize(fmt)
+            return v
+
+        def text():
+            n = num('i')
+            size = n if n >= 0 else -2 * n
+            if size > len(b) - p[0]:
+                raise ValueError('text past the end')
+            raw = b[p[0]:p[0] + size]
+            p[0] += size
+            return raw[:-1].decode('utf-8', 'replace') if n >= 0 else raw[:-2].decode('utf-16-le', 'replace')
+
+        def types():
+            n = num('i')
+            if not 0 <= n <= 64:
+                raise ValueError('type list')
+            for _ in range(n):
+                text(); types()
+
+        if b[:4] != b'GVAS':
+            return {}
+        p[0] = 4
+        if num('i') >= 3:
+            p[0] += 4
+        p[0] += 4 + 6 + 4
+        text()
+        p[0] += 4
+        n = num('i')
+        p[0] += 20 * n
+        text()
+        p[0] += 1
+        while p[0] < len(b):
+            name = text()
+            if name in ('', 'None'):
+                break
+            kind = text(); types()
+            size, flags = num('i'), num('B')
+            p[0] += (4 if flags & 1 else 0) + (16 if flags & 2 else 0)
+            end = p[0] + size
+            if size < 0 or end > len(b):
+                raise ValueError('size')
+            if name == 'BestTimes' and kind == 'MapProperty':
+                p[0] += 4
+                best = {}
+                for _ in range(num('i')):
+                    m = text()
+                    ms = num('q') // 10000                      # stored in steps of 100 ns
+                    if ms > 0 and not m.endswith('_Normal_Base'):
+                        best[m.lower()] = ms
+                return best if p[0] == end else {}
+            p[0] = end
+    except (OSError, TypeError, ValueError, struct.error):
+        pass
+    return {}
 
 
 def cut(src, start, end, dest, reencode):

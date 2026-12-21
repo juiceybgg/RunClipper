@@ -2,6 +2,12 @@
 
 Numbers like #2 are [issues](https://github.com/juiceybgg/RunClipper/issues). Every version is tagged (`v0.2.0`, ...); older downloads are on the releases page.
 
+## 0.4.2 (2026-12-21)
+
+- Notes the map name in a small save slot (RunClipperMap) as soon as a level has loaded, so helper programs can tell which map is open before the clock starts.
+- A clip is only marked _PB when the run beats your best time in the game itself. Before, it was compared with earlier clips, so a slower run could get _PB when your real best was never clipped (#1). The same goes for "Only save clips that are a PB". The game's save is only read.
+- Installer: if the record of what is installed goes missing, the installer now recognises every one of my mods in the game file, so it can no longer save an already modded file as the original. It also knows the original file of the current VHOLUME version (Steam build 27527208).
+
 ## 0.4.1 (2026-12-17)
 
 - Works with the new Mods button on the main menu. Run Clipper registers with it and can be switched off there. It has no menu page of its own, so it adds no button by itself.

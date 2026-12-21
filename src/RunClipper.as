@@ -9,10 +9,19 @@
 const int RC_MAX = 400;
 
 // Version shown in the shared mod hub; matches the VERSION file and mod.json.
-const FString RC_VERSION = "0.4.1";
+const FString RC_VERSION = "0.4.2";
 
 UCLASS()
 class URcLog : USaveGame
+{
+    UPROPERTY()
+    TArray<FString> Entries;
+}
+
+// One line "VH1|Map|Utc" in the save slot "RunClipperMap", written when a level has loaded, so a helper program can
+// tell which map is open before the clock starts.
+UCLASS()
+class URcMap : USaveGame
 {
     UPROPERTY()
     TArray<FString> Entries;
@@ -35,9 +44,20 @@ class URcSubsystem : UScriptWorldSubsystem
         if (MuIsOff("RunClipper"))
             return;
         MapName = Gameplay::GetCurrentLevelName(true);
+        RcMapNote();
         if (MapName.Contains("MainMenu"))
             return;
         System::SetTimer(this, n"RcPoll", 0.02, true);
+    }
+
+    void RcMapNote()
+    {
+        URcMap M = Cast<URcMap>(Gameplay::CreateSaveGameObject(TSubclassOf<USaveGame>(URcMap::StaticClass())));
+        if (M == nullptr)
+            return;
+        FString Utc = FDateTime::UtcNow().ToString();
+        M.Entries.Add(f"VH1|{MapName}|{Utc}");
+        Gameplay::SaveGameToSlot(M, "RunClipperMap", 0);
     }
 
     int Ms(float64 Seconds)
